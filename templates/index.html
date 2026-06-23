@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заметки - оптимизация запросов к БД</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; background: #f8f9fa; color: #1f2937; }
+        .container { max-width: 980px; margin: 0 auto; padding: 24px; }
+        .header { margin-bottom: 18px; }
+        .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        input, select, button { padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
+        button { background: #2563eb; color: white; cursor: pointer; border-color: #2563eb; }
+        .note-card { background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #e5e7eb; }
+        .note-card h2 { margin: 0 0 8px; font-size: 20px; }
+        .meta { color: #6b7280; font-size: 14px; margin-bottom: 8px; }
+        .pin { display: inline-block; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 999px; font-size: 13px; margin-left: 6px; }
+        .empty { background: white; padding: 18px; border-radius: 12px; border: 1px solid #e5e7eb; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Заметки</h1>
+        <p>Страница демонстрирует исправление N+1-запросов при выводе заметок, авторов, категорий и количества комментариев.</p>
+    </div>
+
+    <form class="filters" method="get">
+        <input type="text" name="q" placeholder="Поиск по заметкам" value="{{ query }}">
+        <select name="category">
+            <option value="">Все категории</option>
+            {% for category in categories %}
+                <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Найти</button>
+    </form>
+
+    {% for note in notes %}
+        <article class="note-card">
+            <h2>
+                {{ note.title }}
+                {% if note.is_pinned %}<span class="pin">Закреплено</span>{% endif %}
+            </h2>
+            <div class="meta">
+                Автор: {{ note.author.name }} | Категория: {{ note.category.name }} | Комментариев: {{ note.comments_count }}
+            </div>
+            <p>{{ note.text }}</p>
+        </article>
+    {% empty %}
+        <div class="empty">Заметки не найдены.</div>
+    {% endfor %}
+</div>
+</body>
+</html>
